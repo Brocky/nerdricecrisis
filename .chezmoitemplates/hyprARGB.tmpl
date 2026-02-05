@@ -1,0 +1,4 @@
+{{- /* Convert #RRGGBB + opacity (0-1) to Hyprland ARGB 0xAARRGGBB (rounded) */ -}}
+{{- $hex := trimPrefix "#" .color -}}
+{{- $alpha := int (add 0.5 (mulf .opacity 255)) -}}
+{{- printf "0x%02x%s" $alpha $hex -}}

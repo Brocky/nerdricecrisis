@@ -1,0 +1,4 @@
+{{- /* Convert #RRGGBB + opacity 0-1 to #RRGGBBAA (rounded) */ -}}
+{{- $hex := trimPrefix "#" .color -}}
+{{- $alpha := int (add 0.5 (mulf .opacity 255)) -}}
+{{- printf "#%s%02x" $hex $alpha -}}

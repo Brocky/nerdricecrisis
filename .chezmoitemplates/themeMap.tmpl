@@ -1,0 +1,65 @@
+{{- /* Normalize palette into universal keys; emits JSON to be parsed with fromJson */ -}}
+{{- $p := .palette -}}
+{{- $c := $p.colors -}}
+{{- $mode := "dark" -}}
+{{- if .mode }}{{- $mode = .mode }}{{- else if $p.mode }}{{- $mode = $p.mode }}{{- end -}}
+
+{{- /* Accent family: fall back to base accent/blue when explicit slots are missing */ -}}
+{{- $accent1 := or (index $c "accent1") (index $c "accent") (index $c "blue") -}}
+{{- $accent2 := or (index $c "accent2") $accent1 -}}
+{{- $accent3 := or (index $c "accent3") (index $c "blue") $accent2 -}}
+{{- $accent4 := or (index $c "accent4") $accent3 -}}
+
+{{- if eq $mode "light" -}}
+  {{- $bg1 := or (index $c "bg1_light") (index $c "bg_light") (index $c "white") (index $c "bg1") (index $c "bg") -}}
+  {{- $bg2 := or (index $c "bg2_light") (index $c "bg2") (index $c "bg1_light") (index $c "white") (index $c "bg1") (index $c "bg") (index $c "black") -}}
+  {{- $bg3 := or (index $c "bg3_light") (index $c "bg3") (index $c "bg2_light") (index $c "bg2") $bg2 -}}
+  {{- $text := or (index $c "fg_light") (index $c "black") (index $c "fg1") (index $c "fg") -}}
+  {{- $textMuted := or (index $c "fg2") (index $c "gray") (index $c "blue") (index $c "accent4") (index $c "accent3") $text -}}
+  {{- $textHighlight := or (index $c "textHighlight") $accent2 $accent1 -}}
+  {{- $map := dict
+        "bg1" $bg1
+        "bg2" $bg2
+        "bg3" $bg3
+        "text" $text
+        "textMuted" $textMuted
+        "textHighlight" $textHighlight
+        "accent" $accent1
+        "accent1" $accent1
+        "accent2" $accent2
+        "accent3" $accent3
+        "accent4" $accent4
+        "border" (or (index $c "border") (index $c "blue") $accent3 $accent4 $accent1)
+        "success" (index $c "green")
+        "warning" (index $c "yellow")
+        "danger" (index $c "red")
+        "info" (index $c "cyan")
+     -}}
+  {{- toJson $map -}}
+{{- else -}}
+  {{- $bg1 := or (index $c "bg1") (index $c "bg") (index $c "black") -}}
+  {{- $bg2 := or (index $c "bg2") (index $c "bg1") (index $c "black") -}}
+  {{- $bg3 := or (index $c "bg3") (index $c "bg2") $bg2 -}}
+  {{- $text := or (index $c "fg1") (index $c "fg") (index $c "white") -}}
+  {{- $textMuted := or (index $c "fg2") (index $c "white") $text -}}
+  {{- $textHighlight := or (index $c "textHighlight") $accent2 $accent1 -}}
+  {{- $map := dict
+        "bg1" $bg1
+        "bg2" $bg2
+        "bg3" $bg3
+        "text" $text
+        "textMuted" $textMuted
+        "textHighlight" $textHighlight
+        "accent" $accent1
+        "accent1" $accent1
+        "accent2" $accent2
+        "accent3" $accent3
+        "accent4" $accent4
+        "border" (or (index $c "border") (index $c "blue") $accent3 $accent4 $accent1)
+        "success" (index $c "green")
+        "warning" (index $c "yellow")
+        "danger" (index $c "red")
+        "info" (index $c "cyan")
+     -}}
+  {{- toJson $map -}}
+{{- end -}}

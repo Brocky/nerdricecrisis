@@ -1,0 +1,192 @@
+{{- $theme := include (printf "%s/theme/current.toml" .chezmoi.sourceDir) | fromToml -}}
+{{- $palettePath := includeTemplate "palettePath.tmpl" . -}}
+{{- $p := include $palettePath | fromToml -}}
+{{- $t := includeTemplate "themeMap.tmpl" (dict "palette" $p "mode" $theme.mode) | fromJson -}}
+{{- /* convenient hex strings for Alacritty (0xRRGGBB) */ -}}
+{{- $bg1 := printf "0x%s" (trimPrefix "#" $t.bg1) -}}
+{{- $fg1 := printf "0x%s" (trimPrefix "#" $t.text) -}}
+{{- $normal := dict
+      "black"   (printf "0x%s" (trimPrefix "#" $p.colors.black))
+      "red"     (printf "0x%s" (trimPrefix "#" $p.colors.red))
+      "green"   (printf "0x%s" (trimPrefix "#" $p.colors.green))
+      "yellow"  (printf "0x%s" (trimPrefix "#" $p.colors.yellow))
+      "blue"    (printf "0x%s" (trimPrefix "#" $p.colors.blue))
+      "magenta" (printf "0x%s" (trimPrefix "#" $p.colors.magenta))
+      "cyan"    (printf "0x%s" (trimPrefix "#" $p.colors.cyan))
+      "white"   (printf "0x%s" (trimPrefix "#" $p.colors.white))
+  -}}
+{{- $bright := dict
+      "black"   (printf "0x%s" (trimPrefix "#" (or $p.colors.bg2 $p.colors.black)))
+      "red"     (printf "0x%s" (trimPrefix "#" $p.colors.red))
+      "green"   (printf "0x%s" (trimPrefix "#" $p.colors.green))
+      "yellow"  (printf "0x%s" (trimPrefix "#" $p.colors.yellow))
+      "blue"    (printf "0x%s" (trimPrefix "#" $p.colors.blue))
+      "magenta" (printf "0x%s" (trimPrefix "#" $p.colors.magenta))
+      "cyan"    (printf "0x%s" (trimPrefix "#" (or $p.colors.accent2 $p.colors.cyan)))
+      "white"   (printf "0x%s" (trimPrefix "#" (or $p.colors.fg2 $p.colors.white)))
+  -}}
+
+[env]
+TERM = "xterm-256color"
+WINIT_X11_SCALE_FACTOR = "1"
+
+[window]
+dynamic_padding = true
+decorations = "full"
+title = "Alacritty@CachyOS"
+opacity = {{ $theme.baseOpacity }}
+decorations_theme_variant = "Dark"
+
+[window.dimensions]
+columns = 100
+lines = 30
+
+[window.class]
+instance = "Alacritty"
+general = "Alacritty"
+
+[scrolling]
+history = 10000
+multiplier = 3
+
+[colors]
+draw_bold_text_with_bright_colors = true
+
+[colors.primary]
+background = "{{ $bg1 }}"
+foreground = "{{ $fg1 }}"
+
+[colors.normal]
+black = "{{ index $normal `black` }}"
+red = "{{ index $normal `red` }}"
+green = "{{ index $normal `green` }}"
+yellow = "{{ index $normal `yellow` }}"
+blue = "{{ index $normal `blue` }}"
+magenta = "{{ index $normal `magenta` }}"
+cyan = "{{ index $normal `cyan` }}"
+white = "{{ index $normal `white` }}"
+
+[colors.bright]
+black = "{{ index $bright `black` }}"
+red = "{{ index $bright `red` }}"
+green = "{{ index $bright `green` }}"
+yellow = "{{ index $bright `yellow` }}"
+blue = "{{ index $bright `blue` }}"
+magenta = "{{ index $bright `magenta` }}"
+cyan = "{{ index $bright `cyan` }}"
+white = "{{ index $bright `white` }}"
+
+[font]
+size = 12
+
+[font.normal]
+family = "monospace"
+style = "Regular"
+
+[font.bold]
+family = "monospace"
+style = "Bold"
+
+[font.italic]
+family = "monospace"
+style = "Italic"
+
+[font.bold_italic]
+family = "monospace"
+style = "Bold Italic"
+
+[selection]
+semantic_escape_chars = ",│`|:\"' ()[]{}<>\t"
+save_to_clipboard = true
+
+[cursor]
+style = "Underline"
+vi_mode_style = "None"
+unfocused_hollow = true
+thickness = 0.15
+
+[mouse]
+hide_when_typing = true
+
+[[mouse.bindings]]
+mouse = "Middle"
+action = "PasteSelection"
+
+[keyboard]
+[[keyboard.bindings]]
+key = "Paste"
+action = "Paste"
+
+[[keyboard.bindings]]
+key = "Copy"
+action = "Copy"
+
+[[keyboard.bindings]]
+key = "L"
+mods = "Control"
+action = "ClearLogNotice"
+
+[[keyboard.bindings]]
+key = "L"
+mods = "Control"
+mode = "~Vi"
+chars = "\f"
+
+[[keyboard.bindings]]
+key = "PageUp"
+mods = "Shift"
+mode = "~Alt"
+action = "ScrollPageUp"
+
+[[keyboard.bindings]]
+key = "PageDown"
+mods = "Shift"
+mode = "~Alt"
+action = "ScrollPageDown"
+
+[[keyboard.bindings]]
+key = "Home"
+mods = "Shift"
+mode = "~Alt"
+action = "ScrollToTop"
+
+[[keyboard.bindings]]
+key = "End"
+mods = "Shift"
+mode = "~Alt"
+action = "ScrollToBottom"
+
+[[keyboard.bindings]]
+key = "V"
+mods = "Control|Shift"
+action = "Paste"
+
+[[keyboard.bindings]]
+key = "C"
+mods = "Control|Shift"
+action = "Copy"
+
+[[keyboard.bindings]]
+key = "F"
+mods = "Control|Shift"
+action = "SearchForward"
+
+[[keyboard.bindings]]
+key = "B"
+mods = "Control|Shift"
+action = "SearchBackward"
+
+[[keyboard.bindings]]
+key = "C"
+mods = "Control|Shift"
+mode = "Vi"
+action = "ClearSelection"
+
+[[keyboard.bindings]]
+key = "Key0"
+mods = "Control"
+action = "ResetFontSize"
+
+[general]
+live_config_reload = true
+working_directory = "None"

@@ -1,0 +1,7 @@
+#!/bin/sh
+
+if [ "$XDG_CURRENT_DESKTOP" = "Hyprland" ]; then
+    exec google-chrome-stable --ozone-platform=wayland --disable-features=CustomWindowFrame "$@"
+else
+    exec google-chrome-stable "$@"
+fi

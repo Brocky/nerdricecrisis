@@ -1,0 +1,502 @@
+{{- /* Zed theme driven by active palette; emits two themes (light/dark) */ -}}
+{{- $theme := include (printf "%s/theme/current.toml" .chezmoi.sourceDir) | fromToml -}}
+{{- $palettePath := includeTemplate "palettePath.tmpl" . -}}
+{{- $p := include $palettePath | fromToml -}}
+{{- $tLight := includeTemplate "themeMap.tmpl" (dict "palette" $p "mode" "light") | fromJson -}}
+{{- $tDark := includeTemplate "themeMap.tmpl" (dict "palette" $p "mode" "dark") | fromJson -}}
+
+{{- /* Handy alphas */ -}}
+{{- $ltActive := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tLight.textMuted "opacity" 0.3) -}}
+{{- $ltSelected := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tLight.border "opacity" 0.3) -}}
+{{- $ltHover := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tLight.border "opacity" 0.4) -}}
+{{- $ltDrop := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tLight.border "opacity" 0.5) -}}
+{{- $ltGhost := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tLight.textMuted "opacity" 0.4) -}}
+{{- $ltGhostSel := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tLight.accent1 "opacity" 0.4) -}}
+{{- $ltActiveLine := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tLight.text "opacity" 0.07) -}}
+{{- $ltBracket := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tLight.accent1 "opacity" 0.09) -}}
+{{- $ltRead := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tLight.textMuted "opacity" 0.16) -}}
+{{- $ltWrite := $ltRead -}}
+{{- $ltConflictBg := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tLight.warning "opacity" 0.15) -}}
+{{- $ltSuccessBg := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tLight.success "opacity" 0.12) -}}
+{{- $ltInfoBg := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tLight.info "opacity" 0.2) -}}
+{{- $ltErrorBg := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tLight.danger "opacity" 0.12) -}}
+{{- $ltWarnBg := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tLight.warning "opacity" 0.12) -}}
+{{- $ltGlass := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tLight.bg1 "opacity" $theme.baseOpacity) -}}
+
+{{- $dtActive := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tDark.textMuted "opacity" 0.3) -}}
+{{- $dtSelected := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tDark.border "opacity" 0.3) -}}
+{{- $dtHover := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tDark.border "opacity" 0.4) -}}
+{{- $dtDrop := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tDark.border "opacity" 0.5) -}}
+{{- $dtGhost := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tDark.textMuted "opacity" 0.4) -}}
+{{- $dtGhostSel := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tDark.accent1 "opacity" 0.4) -}}
+{{- $dtActiveLine := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tDark.text "opacity" 0.07) -}}
+{{- $dtBracket := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tDark.accent1 "opacity" 0.09) -}}
+{{- $dtRead := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tDark.textMuted "opacity" 0.16) -}}
+{{- $dtWrite := $dtRead -}}
+{{- $dtConflictBg := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tDark.warning "opacity" 0.15) -}}
+{{- $dtSuccessBg := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tDark.success "opacity" 0.12) -}}
+{{- $dtInfoBg := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tDark.info "opacity" 0.2) -}}
+{{- $dtErrorBg := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tDark.danger "opacity" 0.12) -}}
+{{- $dtWarnBg := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tDark.warning "opacity" 0.12) -}}
+{{- $dtGlass := includeTemplate "hexWithAlpha.tmpl" (dict "color" $tDark.bg2 "opacity" $theme.baseOpacity) -}}
+
+{{- /* Build theme maps */ -}}
+{{- $light := dict
+  "name" "Nerd Rice Crisis Light"
+  "appearance" "light"
+  "style" (dict
+    "accents" (list $tLight.accent1 $tLight.accent2 $tLight.accent3 $tLight.accent4 $tLight.info $tLight.success $tLight.danger)
+    "vim.mode.text" $tLight.text
+    "vim.normal.foreground" $tLight.text
+    "vim.helix_normal.foreground" $tLight.text
+    "vim.visual.foreground" $tLight.text
+    "vim.helix_select.foreground" $tLight.text
+    "vim.insert.foreground" $tLight.text
+    "vim.visual_line.foreground" $tLight.text
+    "vim.visual_block.foreground" $tLight.text
+    "vim.replace.foreground" $tLight.text
+    "vim.normal.background" $tLight.success
+    "vim.helix_normal.background" $tLight.success
+    "vim.visual.background" $tLight.accent3
+    "vim.helix_select.background" $tLight.accent3
+    "vim.insert.background" $tLight.success
+    "vim.visual_line.background" $tLight.accent3
+    "vim.visual_block.background" $tLight.accent1
+    "vim.replace.background" $tLight.danger
+    "background.appearance" "blurred"
+    "border" $tLight.border
+    "border.variant" $tLight.accent1
+    "border.focused" $tLight.accent2
+    "border.selected" $tLight.accent1
+    "border.transparent" $tLight.success
+    "border.disabled" $tLight.textMuted
+    "elevated_surface.background" $ltGlass
+    "surface.background" $ltGlass
+    "background" $ltGlass
+    "element.background" $ltGlass
+    "element.hover" $tLight.border
+    "element.active" $ltActive
+    "element.selected" $ltSelected
+    "element.disabled" $tLight.textMuted
+    "drop_target.background" $ltDrop
+    "ghost_element.background" $ltGlass
+    "ghost_element.hover" $ltGhost
+    "ghost_element.active" $ltActive
+    "ghost_element.selected" $ltGhostSel
+    "ghost_element.disabled" $tLight.textMuted
+    "text" $tLight.text
+    "text.muted" $tLight.textMuted
+    "text.placeholder" $tLight.textMuted
+    "text.disabled" $tLight.textMuted
+    "text.accent" $tLight.accent1
+    "icon" $tLight.text
+    "icon.muted" $tLight.textMuted
+    "icon.disabled" $tLight.textMuted
+    "icon.placeholder" $tLight.textMuted
+    "icon.accent" $tLight.accent1
+    "status_bar.background" $ltGlass
+    "title_bar.background" $ltGlass
+    "title_bar.inactive_background" $ltGlass
+    "toolbar.background" $ltGlass
+    "tab_bar.background" $ltGlass
+    "tab.inactive_background" $ltGlass
+    "tab.active_background" $ltGlass
+    "search.match_background" (includeTemplate "hexWithAlpha.tmpl" (dict "color" $tLight.info "opacity" 0.3))
+    "search.active_match_background" (includeTemplate "hexWithAlpha.tmpl" (dict "color" $tLight.danger "opacity" 0.3))
+    "panel.background" $ltGlass
+    "panel.focused_border" $tLight.text
+    "panel.indent_guide" $ltActive
+    "panel.indent_guide_active" $tLight.textMuted
+    "panel.indent_guide_hover" $tLight.accent1
+    "panel.overlay_background" $ltGlass
+    "pane.focused_border" $tLight.text
+    "pane_group.border" $tLight.border
+    "scrollbar.thumb.background" (includeTemplate "hexWithAlpha.tmpl" (dict "color" $tLight.textMuted "opacity" 0.5))
+    "scrollbar.thumb.hover_background" $tLight.textMuted
+    "scrollbar.thumb.active_background" nil
+    "scrollbar.thumb.border" nil
+    "scrollbar.track.background" $ltGlass
+    "scrollbar.track.border" $ltActiveLine
+    "minimap.thumb.background" (includeTemplate "hexWithAlpha.tmpl" (dict "color" $tLight.accent1 "opacity" 0.2))
+    "minimap.thumb.hover_background" (includeTemplate "hexWithAlpha.tmpl" (dict "color" $tLight.accent1 "opacity" 0.4))
+    "minimap.thumb.active_background" (includeTemplate "hexWithAlpha.tmpl" (dict "color" $tLight.accent1 "opacity" 0.6))
+    "minimap.thumb.border" nil
+    "editor.foreground" $tLight.text
+    "editor.background" $ltGlass
+    "editor.gutter.background" $ltGlass
+    "editor.subheader.background" $ltGlass
+    "editor.active_line.background" $ltActiveLine
+    "editor.highlighted_line.background" nil
+    "editor.line_number" $tLight.textMuted
+    "editor.active_line_number" $tLight.accent1
+    "editor.invisible" (includeTemplate "hexWithAlpha.tmpl" (dict "color" $tLight.textMuted "opacity" 0.5))
+    "editor.wrap_guide" $tLight.textMuted
+    "editor.active_wrap_guide" $tLight.textMuted
+    "editor.document_highlight.bracket_background" $ltBracket
+    "editor.document_highlight.read_background" $ltRead
+    "editor.document_highlight.write_background" $ltWrite
+    "editor.indent_guide" $ltActive
+    "editor.indent_guide_active" $tLight.textMuted
+    "terminal.background" $ltGlass
+    "terminal.ansi.background" $ltGlass
+    "terminal.foreground" $tLight.text
+    "terminal.dim_foreground" $tLight.textMuted
+    "terminal.bright_foreground" $tLight.text
+    "terminal.ansi.black" $tLight.bg3
+    "terminal.ansi.white" $tLight.textMuted
+    "terminal.ansi.red" $tLight.danger
+    "terminal.ansi.green" $tLight.success
+    "terminal.ansi.yellow" $tLight.warning
+    "terminal.ansi.blue" $tLight.accent3
+    "terminal.ansi.magenta" $tLight.accent1
+    "terminal.ansi.cyan" $tLight.info
+    "terminal.ansi.bright_black" $tLight.bg3
+    "terminal.ansi.bright_white" $tLight.textMuted
+    "terminal.ansi.bright_red" $tLight.danger
+    "terminal.ansi.bright_green" $tLight.success
+    "terminal.ansi.bright_yellow" $tLight.warning
+    "terminal.ansi.bright_blue" $tLight.accent3
+    "terminal.ansi.bright_magenta" $tLight.accent1
+    "terminal.ansi.bright_cyan" $tLight.info
+    "terminal.ansi.dim_black" $tLight.bg3
+    "terminal.ansi.dim_white" $tLight.textMuted
+    "terminal.ansi.dim_red" $tLight.danger
+    "terminal.ansi.dim_green" $tLight.success
+    "terminal.ansi.dim_yellow" $tLight.warning
+    "terminal.ansi.dim_blue" $tLight.accent3
+    "terminal.ansi.dim_magenta" $tLight.accent1
+    "terminal.ansi.dim_cyan" $tLight.info
+    "link_text.hover" $tLight.info
+    "conflict" $tLight.warning
+    "conflict.border" $tLight.warning
+    "conflict.background" $ltConflictBg
+    "created" $tLight.success
+    "created.border" $tLight.success
+    "created.background" $ltSuccessBg
+    "deleted" $tLight.danger
+    "deleted.border" $tLight.danger
+    "deleted.background" $ltErrorBg
+    "hidden" $tLight.textMuted
+    "hidden.border" $tLight.textMuted
+    "hidden.background" $ltGlass
+    "hint" $tLight.textMuted
+    "hint.border" $tLight.textMuted
+    "hint.background" $ltGlass
+    "ignored" $tLight.textMuted
+    "ignored.border" $tLight.textMuted
+    "ignored.background" $ltActive
+    "modified" $tLight.warning
+    "modified.border" $tLight.warning
+    "modified.background" $ltWarnBg
+    "predictive" $tLight.textMuted
+    "predictive.border" $tLight.accent2
+    "predictive.background" $ltGlass
+    "renamed" $tLight.info
+    "renamed.border" $tLight.info
+    "renamed.background" $ltInfoBg
+    "info" $tLight.info
+    "info.border" $tLight.info
+    "info.background" $ltInfoBg
+    "warning" $tLight.warning
+    "warning.border" $tLight.warning
+    "warning.background" $ltWarnBg
+    "error" $tLight.danger
+    "error.border" $tLight.danger
+    "error.background" $ltErrorBg
+    "success" $tLight.success
+    "success.border" $tLight.success
+    "success.background" $ltSuccessBg
+    "unreachable" $tLight.danger
+    "unreachable.border" $tLight.danger
+    "unreachable.background" $ltErrorBg
+    "players" (list
+      (dict "cursor" $tLight.success "selection" $ltActive "background" $tLight.success)
+      (dict "cursor" $tLight.accent1 "selection" $ltSelected "background" $tLight.accent1)
+      (dict "cursor" $tLight.accent2 "selection" $ltSelected "background" $tLight.accent2)
+      (dict "cursor" $tLight.info "selection" $ltSelected "background" $tLight.info)
+      (dict "cursor" $tLight.success "selection" $ltSelected "background" $tLight.success)
+      (dict "cursor" $tLight.warning "selection" $ltSelected "background" $tLight.warning)
+      (dict "cursor" $tLight.danger "selection" $ltSelected "background" $tLight.danger)
+    )
+    "version_control.added" $tLight.success
+    "version_control.deleted" $tLight.danger
+    "version_control.modified" $tLight.warning
+    "version_control.renamed" $tLight.info
+    "version_control.conflict" $tLight.warning
+    "version_control.conflict_marker.ours" $ltSuccessBg
+    "version_control.conflict_marker.theirs" $ltInfoBg
+    "debugger.accent" $tLight.danger
+    "editor.debugger_active_line.background" $ltWarnBg
+    "syntax" (dict
+      "variable" (dict "color" $tLight.text "font_style" nil "font_weight" nil)
+      "variable.builtin" (dict "color" $tLight.danger "font_style" nil "font_weight" nil)
+      "variable.parameter" (dict "color" $tLight.accent2 "font_style" nil "font_weight" nil)
+      "variable.member" (dict "color" $tLight.accent3 "font_style" nil "font_weight" nil)
+      "variable.special" (dict "color" $tLight.danger "font_style" "italic" "font_weight" nil)
+      "constant" (dict "color" $tLight.warning "font_style" nil "font_weight" nil)
+      "constant.builtin" (dict "color" $tLight.warning "font_style" nil "font_weight" nil)
+      "module" (dict "color" $tLight.warning "font_style" "italic" "font_weight" nil)
+      "label" (dict "color" $tLight.info "font_style" nil "font_weight" nil)
+      "string" (dict "color" $tLight.success "font_style" nil "font_weight" nil)
+      "string.documentation" (dict "color" $tLight.info "font_style" "italic" "font_weight" nil)
+      "string.regexp" (dict "color" $tLight.warning "font_style" nil "font_weight" nil)
+      "string.escape" (dict "color" $tLight.accent1 "font_style" nil "font_weight" nil)
+      "boolean" (dict "color" $tLight.danger "font_style" nil "font_weight" nil)
+      "number" (dict "color" $tLight.warning "font_style" nil "font_weight" nil)
+      "tag" (dict "color" $tLight.accent3 "font_style" nil "font_weight" nil)
+      "tag.attribute" (dict "color" $tLight.warning "font_style" "italic" "font_weight" nil)
+      "type" (dict "color" $tLight.warning "font_style" nil "font_weight" nil)
+      "type.builtin" (dict "color" $tLight.accent1 "font_style" "italic" "font_weight" nil)
+      "attribute" (dict "color" $tLight.warning "font_style" nil "font_weight" nil)
+      "property" (dict "color" $tLight.accent3 "font_style" nil "font_weight" nil)
+      "function" (dict "color" $tLight.accent3 "font_style" nil "font_weight" nil)
+      "function.builtin" (dict "color" $tLight.warning "font_style" nil "font_weight" nil)
+      "function.call" (dict "color" $tLight.accent3 "font_style" nil "font_weight" nil)
+      "operator" (dict "color" $tLight.info "font_style" nil "font_weight" nil)
+      "keyword" (dict "color" $tLight.accent1 "font_style" nil "font_weight" nil)
+      "punctuation" (dict "color" $tLight.text "font_style" nil "font_weight" nil)
+      "punctuation.delimiter" (dict "color" $tLight.textMuted "font_style" nil "font_weight" nil)
+      "comment" (dict "color" $tLight.textMuted "font_style" "italic" "font_weight" nil)
+      "comment.documentation" (dict "color" $tLight.textMuted "font_style" "italic" "font_weight" nil)
+      "diff.plus" (dict "color" $tLight.success "font_style" nil "font_weight" nil)
+      "diff.minus" (dict "color" $tLight.danger "font_style" nil "font_weight" nil)
+      "link_text" (dict "color" $tLight.info "font_style" nil "font_weight" nil)
+      "link_uri" (dict "color" $tLight.info "font_style" "italic" "font_weight" nil)
+      "hint" (dict "color" $tLight.textMuted "font_style" "italic" "font_weight" nil)
+    )
+  )
+-}}
+
+{{- $dark := dict
+  "name" "Nerd Rice Crisis Dark"
+  "appearance" "dark"
+  "style" (dict
+    "accents" (list $tDark.accent1 $tDark.accent2 $tDark.accent3 $tDark.accent4 $tDark.info $tDark.success $tDark.danger)
+    "vim.mode.text" $tDark.text
+    "vim.normal.foreground" $tDark.text
+    "vim.helix_normal.foreground" $tDark.text
+    "vim.visual.foreground" $tDark.text
+    "vim.helix_select.foreground" $tDark.text
+    "vim.insert.foreground" $tDark.text
+    "vim.visual_line.foreground" $tDark.text
+    "vim.visual_block.foreground" $tDark.text
+    "vim.replace.foreground" $tDark.text
+    "vim.normal.background" $tDark.success
+    "vim.helix_normal.background" $tDark.success
+    "vim.visual.background" $tDark.accent2
+    "vim.helix_select.background" $tDark.accent2
+    "vim.insert.background" $tDark.success
+    "vim.visual_line.background" $tDark.accent2
+    "vim.visual_block.background" $tDark.accent1
+    "vim.replace.background" $tDark.danger
+    "background.appearance" "blurred"
+    "border" $tDark.border
+    "border.variant" $tDark.accent1
+    "border.focused" $tDark.accent2
+    "border.selected" $tDark.accent1
+    "border.transparent" $tDark.success
+    "border.disabled" $tDark.textMuted
+    "elevated_surface.background" $dtGlass
+    "surface.background" $dtGlass
+    "background" $dtGlass
+    "element.background" $dtGlass
+    "element.hover" $tDark.border
+    "element.active" $dtActive
+    "element.selected" $dtSelected
+    "element.disabled" $tDark.textMuted
+    "drop_target.background" $dtDrop
+    "ghost_element.background" $dtGlass
+    "ghost_element.hover" $dtGhost
+    "ghost_element.active" $dtActive
+    "ghost_element.selected" $dtGhostSel
+    "ghost_element.disabled" $tDark.textMuted
+    "text" $tDark.text
+    "text.muted" $tDark.textMuted
+    "text.placeholder" $tDark.textMuted
+    "text.disabled" $tDark.bg3
+    "text.accent" $tDark.accent1
+    "icon" $tDark.text
+    "icon.muted" $tDark.textMuted
+    "icon.disabled" $tDark.textMuted
+    "icon.placeholder" $tDark.textMuted
+    "icon.accent" $tDark.accent1
+    "status_bar.background" $dtGlass
+    "title_bar.background" $dtGlass
+    "title_bar.inactive_background" $dtGlass
+    "toolbar.background" $dtGlass
+    "tab_bar.background" $dtGlass
+    "tab.inactive_background" $dtGlass
+    "tab.active_background" $dtGlass
+    "search.match_background" (includeTemplate "hexWithAlpha.tmpl" (dict "color" $tDark.info "opacity" 0.3))
+    "search.active_match_background" (includeTemplate "hexWithAlpha.tmpl" (dict "color" $tDark.danger "opacity" 0.3))
+    "panel.background" $dtGlass
+    "panel.focused_border" $tDark.text
+    "panel.indent_guide" $dtActive
+    "panel.indent_guide_active" $tDark.textMuted
+    "panel.indent_guide_hover" $tDark.accent1
+    "panel.overlay_background" $dtGlass
+    "pane.focused_border" $tDark.text
+    "pane_group.border" $tDark.border
+    "scrollbar.thumb.background" (includeTemplate "hexWithAlpha.tmpl" (dict "color" $tDark.textMuted "opacity" 0.5))
+    "scrollbar.thumb.hover_background" $tDark.textMuted
+    "scrollbar.thumb.active_background" nil
+    "scrollbar.thumb.border" nil
+    "scrollbar.track.background" $dtGlass
+    "scrollbar.track.border" $dtActiveLine
+    "minimap.thumb.background" (includeTemplate "hexWithAlpha.tmpl" (dict "color" $tDark.accent1 "opacity" 0.2))
+    "minimap.thumb.hover_background" (includeTemplate "hexWithAlpha.tmpl" (dict "color" $tDark.accent1 "opacity" 0.4))
+    "minimap.thumb.active_background" (includeTemplate "hexWithAlpha.tmpl" (dict "color" $tDark.accent1 "opacity" 0.6))
+    "minimap.thumb.border" nil
+    "editor.foreground" $tDark.text
+    "editor.background" $dtGlass
+    "editor.gutter.background" $dtGlass
+    "editor.subheader.background" $dtGlass
+    "editor.active_line.background" $dtActiveLine
+    "editor.highlighted_line.background" nil
+    "editor.line_number" $tDark.textMuted
+    "editor.active_line_number" $tDark.accent1
+    "editor.invisible" (includeTemplate "hexWithAlpha.tmpl" (dict "color" $tDark.textMuted "opacity" 0.5))
+    "editor.wrap_guide" $tDark.textMuted
+    "editor.active_wrap_guide" $tDark.textMuted
+    "editor.document_highlight.bracket_background" $dtBracket
+    "editor.document_highlight.read_background" $dtRead
+    "editor.document_highlight.write_background" $dtWrite
+    "editor.indent_guide" $dtActive
+    "editor.indent_guide_active" $tDark.textMuted
+    "terminal.background" $dtGlass
+    "terminal.ansi.background" $dtGlass
+    "terminal.foreground" $tDark.text
+    "terminal.dim_foreground" $tDark.textMuted
+    "terminal.bright_foreground" $tDark.text
+    "terminal.ansi.black" $tDark.bg3
+    "terminal.ansi.white" $tDark.textMuted
+    "terminal.ansi.red" $tDark.danger
+    "terminal.ansi.green" $tDark.success
+    "terminal.ansi.yellow" $tDark.warning
+    "terminal.ansi.blue" $tDark.accent3
+    "terminal.ansi.magenta" $tDark.accent1
+    "terminal.ansi.cyan" $tDark.info
+    "terminal.ansi.bright_black" $tDark.bg3
+    "terminal.ansi.bright_white" $tDark.textMuted
+    "terminal.ansi.bright_red" $tDark.danger
+    "terminal.ansi.bright_green" $tDark.success
+    "terminal.ansi.bright_yellow" $tDark.warning
+    "terminal.ansi.bright_blue" $tDark.accent3
+    "terminal.ansi.bright_magenta" $tDark.accent1
+    "terminal.ansi.bright_cyan" $tDark.info
+    "terminal.ansi.dim_black" $tDark.bg3
+    "terminal.ansi.dim_white" $tDark.textMuted
+    "terminal.ansi.dim_red" $tDark.danger
+    "terminal.ansi.dim_green" $tDark.success
+    "terminal.ansi.dim_yellow" $tDark.warning
+    "terminal.ansi.dim_blue" $tDark.accent3
+    "terminal.ansi.dim_magenta" $tDark.accent1
+    "terminal.ansi.dim_cyan" $tDark.info
+    "link_text.hover" $tDark.info
+    "conflict" $tDark.warning
+    "conflict.border" $tDark.warning
+    "conflict.background" $dtConflictBg
+    "created" $tDark.success
+    "created.border" $tDark.success
+    "created.background" $dtSuccessBg
+    "deleted" $tDark.danger
+    "deleted.border" $tDark.danger
+    "deleted.background" $dtErrorBg
+    "hidden" $tDark.textMuted
+    "hidden.border" $tDark.textMuted
+    "hidden.background" $dtGlass
+    "hint" $tDark.textMuted
+    "hint.border" $tDark.textMuted
+    "hint.background" $dtGlass
+    "ignored" $tDark.textMuted
+    "ignored.border" $tDark.textMuted
+    "ignored.background" $dtActive
+    "modified" $tDark.warning
+    "modified.border" $tDark.warning
+    "modified.background" $dtWarnBg
+    "predictive" $tDark.textMuted
+    "predictive.border" $tDark.accent2
+    "predictive.background" $dtGlass
+    "renamed" $tDark.info
+    "renamed.border" $tDark.info
+    "renamed.background" $dtInfoBg
+    "info" $tDark.info
+    "info.border" $tDark.info
+    "info.background" $dtInfoBg
+    "warning" $tDark.warning
+    "warning.border" $tDark.warning
+    "warning.background" $dtWarnBg
+    "error" $tDark.danger
+    "error.border" $tDark.danger
+    "error.background" $dtErrorBg
+    "success" $tDark.success
+    "success.border" $tDark.success
+    "success.background" $dtSuccessBg
+    "unreachable" $tDark.danger
+    "unreachable.border" $tDark.danger
+    "unreachable.background" $dtErrorBg
+    "players" (list
+      (dict "cursor" $tDark.success "selection" $dtActive "background" $tDark.success)
+      (dict "cursor" $tDark.accent1 "selection" $dtSelected "background" $tDark.accent1)
+      (dict "cursor" $tDark.accent2 "selection" $dtSelected "background" $tDark.accent2)
+      (dict "cursor" $tDark.info "selection" $dtSelected "background" $tDark.info)
+      (dict "cursor" $tDark.success "selection" $dtSelected "background" $tDark.success)
+      (dict "cursor" $tDark.warning "selection" $dtSelected "background" $tDark.warning)
+      (dict "cursor" $tDark.danger "selection" $dtSelected "background" $tDark.danger)
+    )
+    "version_control.added" $tDark.success
+    "version_control.deleted" $tDark.danger
+    "version_control.modified" $tDark.warning
+    "version_control.renamed" $tDark.info
+    "version_control.conflict" $tDark.warning
+    "version_control.conflict_marker.ours" $dtSuccessBg
+    "version_control.conflict_marker.theirs" $dtInfoBg
+    "debugger.accent" $tDark.danger
+    "editor.debugger_active_line.background" $dtWarnBg
+    "syntax" (dict
+      "variable" (dict "color" $tDark.text "font_style" nil "font_weight" nil)
+      "variable.builtin" (dict "color" $tDark.danger "font_style" nil "font_weight" nil)
+      "variable.parameter" (dict "color" $tDark.accent2 "font_style" nil "font_weight" nil)
+      "variable.member" (dict "color" $tDark.accent3 "font_style" nil "font_weight" nil)
+      "variable.special" (dict "color" $tDark.danger "font_style" "italic" "font_weight" nil)
+      "constant" (dict "color" $tDark.warning "font_style" nil "font_weight" nil)
+      "constant.builtin" (dict "color" $tDark.warning "font_style" nil "font_weight" nil)
+      "module" (dict "color" $tDark.warning "font_style" "italic" "font_weight" nil)
+      "label" (dict "color" $tDark.info "font_style" nil "font_weight" nil)
+      "string" (dict "color" $tDark.success "font_style" nil "font_weight" nil)
+      "string.documentation" (dict "color" $tDark.info "font_style" "italic" "font_weight" nil)
+      "string.regexp" (dict "color" $tDark.warning "font_style" nil "font_weight" nil)
+      "string.escape" (dict "color" $tDark.accent1 "font_style" nil "font_weight" nil)
+      "boolean" (dict "color" $tDark.danger "font_style" nil "font_weight" nil)
+      "number" (dict "color" $tDark.warning "font_style" nil "font_weight" nil)
+      "tag" (dict "color" $tDark.accent3 "font_style" nil "font_weight" nil)
+      "tag.attribute" (dict "color" $tDark.warning "font_style" "italic" "font_weight" nil)
+      "type" (dict "color" $tDark.warning "font_style" nil "font_weight" nil)
+      "type.builtin" (dict "color" $tDark.accent1 "font_style" "italic" "font_weight" nil)
+      "attribute" (dict "color" $tDark.warning "font_style" nil "font_weight" nil)
+      "property" (dict "color" $tDark.accent3 "font_style" nil "font_weight" nil)
+      "function" (dict "color" $tDark.accent3 "font_style" nil "font_weight" nil)
+      "function.builtin" (dict "color" $tDark.warning "font_style" nil "font_weight" nil)
+      "function.call" (dict "color" $tDark.accent3 "font_style" nil "font_weight" nil)
+      "operator" (dict "color" $tDark.info "font_style" nil "font_weight" nil)
+      "keyword" (dict "color" $tDark.accent1 "font_style" nil "font_weight" nil)
+      "punctuation" (dict "color" $tDark.text "font_style" nil "font_weight" nil)
+      "punctuation.delimiter" (dict "color" $tDark.textMuted "font_style" nil "font_weight" nil)
+      "comment" (dict "color" $tDark.textMuted "font_style" "italic" "font_weight" nil)
+      "comment.documentation" (dict "color" $tDark.textMuted "font_style" "italic" "font_weight" nil)
+      "diff.plus" (dict "color" $tDark.success "font_style" nil "font_weight" nil)
+      "diff.minus" (dict "color" $tDark.danger "font_style" nil "font_weight" nil)
+      "link_text" (dict "color" $tDark.info "font_style" nil "font_weight" nil)
+      "link_uri" (dict "color" $tDark.info "font_style" "italic" "font_weight" nil)
+      "hint" (dict "color" $tDark.textMuted "font_style" "italic" "font_weight" nil)
+    )
+  )
+-}}
+
+{{- /* Root schema, pretty for diff readability */ -}}
+{{- (dict
+  "$schema" "https://zed.dev/schema/themes/v0.2.0.json"
+  "name" "Nerd Rice Crisis"
+  "author" "chezmoi"
+  "themes" (list $light $dark)
+) | toPrettyJson -}}

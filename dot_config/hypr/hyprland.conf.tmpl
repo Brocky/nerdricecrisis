@@ -1,0 +1,100 @@
+{{- $sel := include (printf "%s/theme/current.toml" .chezmoi.sourceDir) | fromToml -}}
+{{- $palettePath := includeTemplate "palettePath.tmpl" . -}}
+{{- $p := include $palettePath | fromToml -}}
+{{- $t := includeTemplate "themeMap.tmpl" (dict "palette" $p "mode" $sel.mode) | fromJson -}}
+{{- $accent := includeTemplate "hyprARGB.tmpl" (dict "color" $t.accent "opacity" 1) -}}
+{{- $blue   := includeTemplate "hyprARGB.tmpl" (dict "color" $t.border "opacity" 1) -}}
+{{- $black  := includeTemplate "hyprARGB.tmpl" (dict "color" $t.bg3 "opacity" 1) -}}
+
+# -------- Basics --------
+$terminal = alacritty
+$menu = wofi --show drun
+$mod = SUPER
+$ide = zededitor
+
+env = GTK_IM_MODULE,fcitx
+env = QT_IM_MODULE,fcitx
+env = XMODIFIERS,@im=fcitx
+env = SDL_IM_MODULE,fcitx
+
+# Vertikaler Monitor (physisch 1920x1080), Rotation links
+monitor = DP-2,1920x1080@60,0x0,1,transform,1
+# Ultrawide primary (DisplayPort-0)
+monitor = DP-1,3440x1440@50,1080x268,1
+# HDMI nur Audio
+monitor = HDMI-A-1,disable
+
+# -------- Programme --------
+exec-once = waybar
+exec-once = mako
+exec-once = /usr/lib/polkit-kde-authentication-agent-1
+exec-once = fcitx5 -d
+
+# -------- Keybindings --------
+bind = $mod, RETURN, exec, $terminal
+bind = $mod, Z, exec, $ide
+bind = $mod, R, exec, $menu
+bind = $mod, space, exec, $menu
+bind = $mod, C, killactive
+
+bind = $mod, up, movewindow, u
+bind = $mod, down, movewindow, d
+bind = $mod, left, movewindow, l
+bind = $mod, right, movewindow, r
+
+bind = $mod shift, up, movefocus, u
+bind = $mod shift, down, movefocus, d
+bind = $mod shift, left, movefocus, l
+bind = $mod shift, right, movefocus, r
+#bind = $mod, M, exit
+
+bindm = SUPER, mouse:272, movewindow
+bindm = SUPER, mouse:273, resizewindow
+
+# -------- Special workspace to "minimize" apps --------
+$minws = min
+bind = $mod, M, togglespecialworkspace, $minws            # peek/open the hidden workspace
+bind = $mod shift, M, movetoworkspacesilent, special:$minws  # send focused window there without switching
+
+# Autostarted/background apps to keep out of the way (adjust class names as needed)
+windowrule = match:class org.mozilla.Thunderbird, workspace $minws silent
+
+# -------- Fenster --------
+render {
+  direct_scanout = false
+}
+
+general {
+    gaps_in = 5
+    gaps_out = 10
+    border_size = 2
+    col.active_border = {{ $accent }} {{ $blue }} 45deg
+    col.inactive_border = {{ $black }}
+}
+
+group {
+  col.border_active = {{ $accent }}
+  col.border_inactive = {{ $black }}
+}
+
+decoration {
+    rounding = 8
+    shadow {
+      enabled = true
+      range = 20
+      render_power = 3
+      color = {{ $black }}
+    }
+}
+
+animations {
+    enabled = true
+}
+
+input {
+    kb_layout = de
+}
+
+windowrule = match:class ^(xdg-desktop-portal-gtk)$, match:initial_title ^(Alle Dateien|Open (File|Folder)|Save File)$, float on, center on, size 900 700
+windowrule = match:class org.pulseaudio.pavucontrol, float on
+#windowrule = match:class dev.zed.Zed, opacity 0.90 0.85

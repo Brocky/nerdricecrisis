@@ -1,0 +1,5 @@
+{{- $hex := trimPrefix "#" .color -}}
+{{- $r := int (printf "0x%s" (substr 0 2 $hex)) -}}
+{{- $g := int (printf "0x%s" (substr 2 4 $hex)) -}}
+{{- $b := int (printf "0x%s" (substr 4 6 $hex)) -}}
+rgba({{ $r }}, {{ $g }}, {{ $b }}, {{ .opacity }})

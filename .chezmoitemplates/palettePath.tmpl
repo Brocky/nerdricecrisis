@@ -1,0 +1,2 @@
+{{- $sel := include (printf "%s/theme/current.toml" .chezmoi.sourceDir) | fromToml -}}
+{{- printf "%s/theme/palettes/%s.toml" .chezmoi.sourceDir $sel.activePallete -}}
